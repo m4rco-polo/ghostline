@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHOSTLINE — Game Design Document</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0a0a0f;
+    --paper: #f2f0e8;
+    --accent: #c8ff00;
+    --accent2: #ff3a1a;
+    --muted: #888;
+    --rule: rgba(10,10,15,0.12);
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --display: 'Bebas Neue', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.75;
+    font-size: 15px;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 3rem;
+    height: 52px;
+    overflow-x: auto;
+  }
+  nav a {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.45);
+    text-decoration: none;
+    padding: 0 1.25rem;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    border-right: 0.5px solid rgba(255,255,255,0.08);
+    white-space: nowrap;
+    transition: color 0.15s;
+  }
+  nav a:first-child { border-left: 0.5px solid rgba(255,255,255,0.08); }
+  nav a:hover { color: var(--accent); }
+  nav .logo {
+    font-family: var(--display);
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    margin-right: auto;
+    padding: 0;
+    border: none;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--ink);
+    padding: 7rem 3rem 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: 'GHOSTLINE';
+    font-family: var(--display);
+    font-size: clamp(80px, 18vw, 240px);
+    color: rgba(255,255,255,0.04);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: 0.05em;
+  }
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: var(--display);
+    font-size: clamp(52px, 10vw, 120px);
+    line-height: 0.92;
+    color: #fff;
+    letter-spacing: 0.04em;
+    margin-bottom: 2rem;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-meta {
+    display: flex;
+    gap: 3rem;
+    flex-wrap: wrap;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 0.5px solid rgba(255,255,255,0.1);
+  }
+  .hero-meta-item label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .hero-meta-item span {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 3rem;
+  }
+
+  section {
+    padding: 5rem 0;
+    border-bottom: 0.5px solid var(--rule);
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent2);
+  }
+
+  h2 {
+    font-family: var(--display);
+    font-size: clamp(36px, 6vw, 64px);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    margin-bottom: 2rem;
+    color: var(--ink);
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 28px;
+    letter-spacing: 0.06em;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+
+  p { margin-bottom: 1.25rem; color: rgba(10,10,15,0.8); }
+  p:last-child { margin-bottom: 0; }
+
+  /* SPEC TABLE */
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 13px;
+    margin-top: 2rem;
+  }
+  .spec-table tr {
+    border-bottom: 0.5px solid var(--rule);
+  }
+  .spec-table td {
+    padding: 0.85rem 0;
+    vertical-align: top;
+  }
+  .spec-table td:first-child {
+    color: var(--muted);
+    width: 38%;
+    padding-right: 2rem;
+    letter-spacing: 0.05em;
+    font-size: 11px;
+    padding-top: 0.95rem;
+  }
+  .spec-table td:last-child {
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .val-accent { color: var(--accent2); font-weight: 500; }
+
+  /* PILL */
+  .pill {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+
+  /* CARDS GRID */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 0.5px solid var(--rule);
+    margin-top: 2.5rem;
+  }
+  .card {
+    background: var(--paper);
+    padding: 1.75rem;
+  }
+  .card-num {
+    font-family: var(--display);
+    font-size: 52px;
+    color: rgba(10,10,15,0.06);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .card h3 {
+    font-size: 22px;
+    margin-bottom: 0.6rem;
+  }
+  .card p { font-size: 14px; }
+
+  /* PHASE TIMELINE */
+  .phases {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .phase {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 2rem;
+    padding: 1.75rem 0;
+    border-bottom: 0.5px solid var(--rule);
+  }
+  .phase-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    padding-top: 2px;
+  }
+  .phase-label strong {
+    display: block;
+    font-family: var(--display);
+    font-size: 26px;
+    color: var(--ink);
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+    font-weight: 400;
+  }
+  .phase h3 { font-size: 18px; margin-bottom: 0.4rem; }
+  .phase p { font-size: 14px; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--ink);
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+    border-radius: 0;
+    overflow-x: auto;
+  }
+  .code-block pre {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.75);
+  }
+  .code-block .comment { color: rgba(255,255,255,0.3); }
+  .code-block .kw { color: var(--accent); }
+  .code-block .val { color: #ff9a6c; }
+  .code-block .str { color: #a8e6a3; }
+
+  /* STAT BAR */
+  .stat-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 0.5px solid var(--rule);
+  }
+  .stat-name {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    width: 220px;
+    flex-shrink: 0;
+  }
+  .stat-bar-outer {
+    flex: 1;
+    height: 3px;
+    background: rgba(10,10,15,0.08);
+    position: relative;
+  }
+  .stat-bar-fill {
+    height: 3px;
+    background: var(--accent2);
+    position: absolute;
+    top: 0;
+    left: 0;
+    transition: width 0.3s;
+  }
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink);
+    width: 60px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* TWO-COL */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-top: 2.5rem;
+  }
+  @media (max-width: 640px) {
+    .two-col { grid-template-columns: 1fr; gap: 2rem; }
+    nav { padding: 0 1rem; }
+    .container { padding: 0 1.5rem; }
+    .hero { padding: 5rem 1.5rem 4rem; }
+    .phase { grid-template-columns: 1fr; gap: 0.5rem; }
+  }
+
+  /* CALLOUT */
+  .callout {
+    border-left: 3px solid var(--accent2);
+    padding: 1.25rem 1.5rem;
+    background: rgba(255,58,26,0.04);
+    margin: 2rem 0;
+  }
+  .callout p { margin: 0; font-size: 14px; }
+  .callout strong { color: var(--accent2); font-weight: 400; }
+
+  /* ANCHOR OFFSET */
+  [id] { scroll-margin-top: 60px; }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.3);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-align: center;
+    padding: 2.5rem;
+  }
+  footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">GHOSTLINE</span>
+  <a href="#overview">Overview</a>
+  <a href="#movement">Movement</a>
+  <a href="#combat">Combat</a>
+  <a href="#camera">Camera</a>
+  <a href="#animations">Animations</a>
+  <a href="#generation">World Gen</a>
+  <a href="#feel">Game Feel</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#milestones">Milestones</a>
+</nav>
+
+<div class="hero">
+  <div class="container">
+    <div class="hero-tag">Game Design Document — v0.1</div>
+    <h1>GHOST<span>LINE</span></h1>
+    <p style="color:rgba(255,255,255,0.5); max-width:560px; font-size:17px; line-height:1.6;">
+      A first-person, procedurally generated wall-running slasher built in Roblox. Pure speed. One blade. Every level different.
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <label>Platform</label>
+        <span>Roblox (Luau)</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Perspective</label>
+        <span>First-Person (locked)</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Genre</label>
+        <span>Action / Platformer</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Inspiration</label>
+        <span>Ghostrunner, Mirror's Edge</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Doc Status</label>
+        <span>Draft — Pre-Production</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== OVERVIEW ===================== -->
+<section id="overview">
+  <div class="container">
+    <div class="section-label">01 — Overview</div>
+    <h2>THE PITCH</h2>
+    <p>GHOSTLINE is a high-velocity, first-person action game where players parkour through procedurally assembled cyberpunk corridors and slash enemies with a single katana. Die in one hit. Kill in one hit. The game is pure movement mastery — the fun is in chaining wall-runs, slides, and vaults into clean kills without breaking momentum.</p>
+    <p>Built entirely in Roblox using Luau, GHOSTLINE leverages a custom character controller (not Roblox's default Humanoid) to achieve the tight, analog feel required for the movement system. Every mechanical decision prioritizes <em>feel</em> over simulation accuracy.</p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-num">01</div>
+        <h3>SPEED</h3>
+        <p>The player should always feel fast. Movement is fluid, weighty, and momentum-based. No abrupt stops.</p>
+      </div>
+      <div class="card">
+        <div class="card-num">02</div>
+        <h3>CLARITY</h3>
+        <p>Every mechanic is readable at high speed. Visual language is sharp — threats, surfaces, and paths are instantly legible.</p>
+      </div>
+      <div class="card">
+        <div class="card-num">03</div>
+        <h3>FLOW</h3>
+        <p>Levels are procedural but authored — rooms are hand-designed modules, assembled randomly for replayability.</p>
+      </div>
+      <div class="card">
+        <div class="card-num">04</div>
+        <h3>MASTERY</h3>
+        <p>One life. One blade. Skill expression comes from routing — the same room can be cleared in a dozen different ways.</p>
+      </div>
+    </div>
+
+    <table class="spec-table" style="margin-top:3rem;">
+      <tr>
+        <td>Target platform</td>
+        <td>Roblox PC (keyboard + mouse primary)</td>
+      </tr>
+      <tr>
+        <td>Gamepad support</td>
+        <td>Planned — thumbstick walk speed analog mapped to sprint threshold</td>
+      </tr>
+      <tr>
+        <td>View mode</td>
+        <td>First-person locked. Debug 3rd-person via Studio-only keybind (F5)</td>
+      </tr>
+      <tr>
+        <td>Server architecture</td>
+        <td>Single-player experience per server. No shared worlds.</td>
+      </tr>
+      <tr>
+        <td>Saving</td>
+        <td>DataStore: best run time per procedural seed, total deaths</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== MOVEMENT ===================== -->
+<section id="movement">
+  <div class="container">
+    <div class="section-label">02 — Movement System</div>
+    <h2>MOVING FAST</h2>
+    <p>The movement controller is a custom RigidBody-based system. Roblox's default Humanoid is discarded — it introduces unwanted deceleration curves, step-height quirks, and animation locks incompatible with this feel. Instead, a <code>BasePart</code>-based character root is driven via <code>VectorForce</code> and <code>LinearVelocity</code> constraints.</p>
+
+    <div class="callout">
+      <p><strong>Core philosophy:</strong> Every movement state is a velocity modifier, not a mode lock. The player can transition between any states fluidly — the system blends rather than switches.</p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>GROUND MOVEMENT</h3>
+        <p>Sprint is the default locomotion state — there is no walk/run toggle. Holding any direction instantly accelerates toward max sprint speed. Letting go decelerates over 0.18s via a damping curve (not linear).</p>
+        <p>A slide is triggered by pressing crouch while sprinting. It conserves 85% of entry velocity and lasts up to 0.7s before transitioning to crouch-walk.</p>
+        <table class="spec-table">
+          <tr><td>Base sprint speed</td><td class="val-accent">36 studs/s</td></tr>
+          <tr><td>Slide entry speed</td><td>≥ 28 studs/s</td></tr>
+          <tr><td>Slide velocity retention</td><td class="val-accent">85%</td></tr>
+          <tr><td>Slide duration</td><td>0.45s – 0.7s</td></tr>
+          <tr><td>Acceleration time</td><td>0.12s (0→max)</td></tr>
+          <tr><td>Deceleration time</td><td>0.18s (max→0)</td></tr>
+          <tr><td>Air strafe multiplier</td><td>0.6×</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>JUMPING</h3>
+        <p>Jump is a variable-height mechanic — holding jump applies upward force for up to 0.2s. Releasing early cuts the jump. There is a 0.08s coyote time window for jumping just after leaving a ledge.</p>
+        <p>Jump velocity is additive with horizontal velocity, so a full-speed sprint jump carries momentum completely. No air friction penalty is applied if the player was at max speed at takeoff.</p>
+        <table class="spec-table">
+          <tr><td>Jump force</td><td class="val-accent">52 studs/s (initial)</td></tr>
+          <tr><td>Variable hold window</td><td>0.08s – 0.2s</td></tr>
+          <tr><td>Coyote time</td><td class="val-accent">0.08s</td></tr>
+          <tr><td>Jump buffer window</td><td>0.12s</td></tr>
+          <tr><td>Gravity multiplier (falling)</td><td>1.8× (snappier drop)</td></tr>
+          <tr><td>Max fall speed</td><td>80 studs/s</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3 style="margin-top:3rem;">WALL RUNNING</h3>
+    <p>Wall-run is triggered automatically when the player contacts a valid wall surface at sufficient lateral speed (≥ 22 studs/s). A surface is "valid" if its normal is within 30° of perfectly vertical and its BasePart has the <code>Attribute: WallRunnable = true</code>.</p>
+    <p>During a wall-run: gravity is reduced to 18% of normal, horizontal velocity is maintained with a slight forward boost, and the camera rolls toward the wall (see Camera section). The player can jump off the wall mid-run to launch diagonally outward. The same wall cannot be re-used within 0.6s to prevent sticky-wall exploits.</p>
+
+    <div class="code-block">
+      <pre><span class="comment">-- WallRunController.lua (Client)</span>
+<span class="kw">local</span> WALL_GRAVITY_SCALE  = <span class="val">0.18</span>
+<span class="kw">local</span> WALL_BOOST          = <span class="val">4</span>    <span class="comment">-- studs/s added forward on attach</span>
+<span class="kw">local</span> WALL_JUMP_LATERAL   = <span class="val">28</span>   <span class="comment">-- kick away from wall on jump</span>
+<span class="kw">local</span> WALL_JUMP_VERTICAL  = <span class="val">44</span>
+<span class="kw">local</span> WALL_MAX_DURATION   = <span class="val">2.2</span>  <span class="comment">-- seconds before gravity returns fully</span>
+<span class="kw">local</span> WALL_COOLDOWN       = <span class="val">0.6</span>  <span class="comment">-- same-wall reuse prevention</span>
+
+<span class="kw">function</span> WallRun:Attach(wallNormal, contactPoint)
+    self.Active = <span class="kw">true</span>
+    self.WallNormal = wallNormal
+    self.StartTime = tick()
+    <span class="comment">-- reduce gravity via BodyVelocity Y constraint</span>
+    self.GravityConstraint.Force = Vector3.new(<span class="val">0</span>, workspace.Gravity * (<span class="val">1</span> - WALL_GRAVITY_SCALE), <span class="val">0</span>)
+<span class="kw">end</span></pre>
+    </div>
+
+    <h3>VAULT / MANTLE</h3>
+    <p>When the player approaches a ledge at speed and presses jump (or simply runs into a low obstacle ≤ 3.5 studs tall), an automatic vault is triggered. The character's root is lerped over the obstacle over 0.22s, then control returns. Mantling a higher ledge (3.5–7 studs) requires holding jump.</p>
+
+    <table class="spec-table" style="margin-top:1.5rem;">
+      <tr><td>Auto-vault threshold</td><td>≤ 3.5 studs, forward speed ≥ 18 studs/s</td></tr>
+      <tr><td>Mantle threshold</td><td>3.5 – 7 studs, requires jump input</td></tr>
+      <tr><td>Vault duration</td><td class="val-accent">0.22s</td></tr>
+      <tr><td>Vault easing</td><td>Cubic ease-in-out</td></tr>
+      <tr><td>Combat during vault</td><td>Attack input queued, fires on exit</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== COMBAT ===================== -->
+<section id="combat">
+  <div class="container">
+    <div class="section-label">03 — Combat System</div>
+    <h2>ONE BLADE</h2>
+    <p>Combat is an extension of movement, not a separate mode. The player has a single weapon: a katana. There is no blocking. There is no combo meter. There is one swing, and it either kills or it doesn't. The depth comes from positioning — the player must be in range and moving toward the enemy at the moment of the slash.</p>
+
+    <div class="two-col">
+      <div>
+        <h3>SLASH MECHANICS</h3>
+        <p>The slash is a raycast + swept-sphere check in the attack direction. It fires immediately on input with no startup delay — responsiveness is paramount. A single kill grants a brief (0.12s) hitstop — time slows for the player but not the world clock, creating a visceral impact without breaking momentum.</p>
+        <table class="spec-table">
+          <tr><td>Slash range</td><td class="val-accent">6 studs</td></tr>
+          <tr><td>Slash arc</td><td>45° horizontal sweep</td></tr>
+          <tr><td>Startup frames</td><td class="val-accent">0 (instant)</td></tr>
+          <tr><td>Recovery frames</td><td>0.28s</td></tr>
+          <tr><td>Hitstop on kill</td><td>0.12s @ 0.05× timescale</td></tr>
+          <tr><td>Damage</td><td>One-hit kill (all enemies)</td></tr>
+          <tr><td>Max swings/sec</td><td>~3.5</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>AERIAL SLASH</h3>
+        <p>A slash performed while airborne has a larger range (8 studs) and a downward arc bonus — if the player is above the enemy by more than 2 studs, the kill also converts into a ground-pound, launching the player slightly upward after landing. This rewards aggressive aerial engagement.</p>
+        <table class="spec-table">
+          <tr><td>Aerial slash range</td><td class="val-accent">8 studs</td></tr>
+          <tr><td>Ground-pound bounce</td><td>26 studs/s upward</td></tr>
+          <tr><td>Ground-pound threshold</td><td>Player ≥ 2 studs above enemy</td></tr>
+          <tr><td>Wall-run slash</td><td>Available; uses wall direction as forward</td></tr>
+        </table>
+
+        <h3 style="margin-top:2rem;">ENEMY TYPES</h3>
+        <p>MVP ships with two enemy variants to keep scope tight:</p>
+        <div style="margin-top:0.75rem;">
+          <span class="pill">GRUNT</span>
+          <span class="pill">SHIELD</span>
+        </div>
+        <p style="font-size:14px; margin-top:0.75rem;"><strong>Grunt</strong> — stationary or slow patrol, melee attack range, killed by any slash.<br><strong>Shield</strong> — blocks frontal slashes; must be killed from behind or mid-air.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2.5rem;">DAMAGE FEEDBACK</h3>
+    <p>Player death is instant (one-hit from any enemy attack or projectile). On death, time slows to 0.08× for 0.4s, the camera shakes once with a heavy rumble, and a death-screen overlay fades in over 0.6s showing time elapsed and room number. Respawn is immediate — no loading screen.</p>
+
+    <table class="spec-table">
+      <tr><td>Player health</td><td class="val-accent">1 HP (one-hit kill)</td></tr>
+      <tr><td>Death slow-mo duration</td><td>0.4s @ 0.08× timescale</td></tr>
+      <tr><td>Respawn type</td><td>Restart current procedural level (new seed)</td></tr>
+      <tr><td>Enemy attack telegraph</td><td>0.6s wind-up animation + red arc indicator</td></tr>
+      <tr><td>Projectile speed (ranged enemy)</td><td>45 studs/s (deflectable via slash)</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== CAMERA ===================== -->
+<section id="camera">
+  <div class="container">
+    <div class="section-label">04 — Camera System</div>
+    <h2>THE EYE</h2>
+    <p>The camera is fully custom — Roblox's default camera is replaced entirely on client join. The camera is parented to a separate invisible <code>CameraRoot</code> part that lags slightly behind the character root using a spring system. This creates natural follow-through without requiring animation.</p>
+
+    <div class="two-col">
+      <div>
+        <h3>FIRST-PERSON (DEFAULT)</h3>
+        <p>The camera is locked to first-person at all times in shipped builds. Mouse sensitivity is configurable in Settings. The view model (arm + sword) is rendered on a separate <code>ViewportFrame</code> to prevent near-clip issues with Roblox's default camera distance.</p>
+
+        <div style="margin-top:1.5rem;">
+          <div class="stat-row"><span class="stat-name">Camera lag (spring stiffness)</span><div class="stat-bar-outer"><div class="stat-bar-fill" style="width:72%"></div></div><span class="stat-val">0.72×</span></div>
+          <div class="stat-row"><span class="stat-name">Sprint FOV boost</span><div class="stat-bar-outer"><div class="stat-bar-fill" style="width:55%"></div></div><span class="stat-val">+8°</span></div>
+          <div class="stat-row"><span class="stat-name">Wall-run camera roll</span><div class="stat-bar-outer"><div class="stat-bar-fill" style="width:60%"></div></div><span class="stat-val">12°</span></div>
+          <div class="stat-row"><span class="stat-name">Slide camera lower</span><div class="stat-bar-outer"><div class="stat-bar-fill" style="width:45%"></div></div><span class="stat-val">2.2 st</span></div>
+          <div class="stat-row"><span class="stat-name">Death shake magnitude</span><div class="stat-bar-outer"><div class="stat-bar-fill" style="width:80%"></div></div><span class="stat-val">high</span></div>
+        </div>
+      </div>
+      <div>
+        <h3>DEBUG 3RD-PERSON (DEV)</h3>
+        <p>A third-person debug mode is toggled by pressing <code>F5</code> in Studio only — this keybind is stripped in production builds via a <code>RunService:IsStudio()</code> check. In debug mode, the camera orbits the character at 18 studs with mouse drag, and state labels (WALLRUN / SLIDE / VAULT / GROUNDED) are rendered above the character root in a BillboardGui.</p>
+        <p>Debug mode also draws velocity vectors, wall-run normals, and the attack hitbox as transparent parts — all colored by state for readability.</p>
+
+        <div class="callout" style="margin-top:1.5rem;">
+          <p><strong>Build flag:</strong> Add <code>IS_DEBUG = game:GetService("RunService"):IsStudio()</code> at the top of CameraController. Gate all debug visuals behind this flag. Never ship debug overlays.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2.5rem;">FOV SYSTEM</h3>
+    <p>Base FOV is 90°. FOV adjusts dynamically based on current speed as a smooth lerp — sprinting at full speed reaches 98°, a wall-run jump peaks at 102° briefly. The transition uses a spring with damping to avoid mechanical-looking snapping. Players sensitive to FOV changes can lock it in settings (accessibility option).</p>
+
+    <table class="spec-table">
+      <tr><td>Base FOV</td><td class="val-accent">90°</td></tr>
+      <tr><td>Sprint FOV</td><td>98°</td></tr>
+      <tr><td>Wall-run jump peak</td><td>102°</td></tr>
+      <tr><td>Slide FOV</td><td>94°</td></tr>
+      <tr><td>FOV spring damping</td><td>0.85 (slightly underdamped)</td></tr>
+      <tr><td>Lock FOV accessibility option</td><td>Yes — locks to base 90°</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== ANIMATIONS ===================== -->
+<section id="animations">
+  <div class="container">
+    <div class="section-label">05 — Procedural Animations</div>
+    <h2>FEELING IT</h2>
+    <p>All animation on the view model and character is procedural — no keyframed animation clips for movement states. This allows seamless blending at any speed and eliminates footstep cycle mismatches at non-standard speeds. Animations are computed per-frame via Luau math.</p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-num">A</div>
+        <h3>HEAD BOB</h3>
+        <p>A sine wave applied to the camera Y offset and a smaller X offset. Frequency scales with horizontal speed. Amplitude is modest (0.08 studs max Y) — enough to feel alive, not enough to cause motion sickness. Bob pauses during wall-runs.</p>
+        <div style="margin-top:1rem;">
+          <table class="spec-table">
+            <tr><td>Y amplitude</td><td>0.08 studs</td></tr>
+            <tr><td>X amplitude</td><td>0.04 studs</td></tr>
+            <tr><td>Frequency @ max speed</td><td>2.4 Hz</td></tr>
+            <tr><td>Frequency @ idle</td><td>0.8 Hz (breathing)</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-num">B</div>
+        <h3>WEAPON SWAY</h3>
+        <p>The view-model arm/sword lags behind mouse movement via a spring. Fast mouse movements create a trailing inertia effect. The sword also bobs in sync with head bob but at 0.6× amplitude to feel like a separate mass.</p>
+        <div style="margin-top:1rem;">
+          <table class="spec-table">
+            <tr><td>Mouse lag spring</td><td>stiffness 12, damp 0.7</td></tr>
+            <tr><td>Max sway offset</td><td>0.3 studs</td></tr>
+            <tr><td>Sprint tilt</td><td>+4° clockwise</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-num">C</div>
+        <h3>LAND IMPACT</h3>
+        <p>On landing from a fall ≥ 4 studs, the camera dips down by a distance proportional to fall height (clamped at 0.4 studs), then springs back over 0.35s. A short screenshake (2 frames, 0.06 magnitude) accompanies hard landings.</p>
+        <div style="margin-top:1rem;">
+          <table class="spec-table">
+            <tr><td>Min fall for dip</td><td>4 studs</td></tr>
+            <tr><td>Max camera dip</td><td>0.4 studs</td></tr>
+            <tr><td>Spring return time</td><td>0.35s</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-num">D</div>
+        <h3>SLASH ANIMATION</h3>
+        <p>A swift CFrame arc on the view model — the sword sweeps from top-right to bottom-left in 0.14s. On kill, the sword holds at the end position for the hitstop duration then retracts. The animation is driven entirely by <code>TweenService</code> on the <code>Motor6D</code> CFrame.</p>
+        <div style="margin-top:1rem;">
+          <table class="spec-table">
+            <tr><td>Swing duration</td><td>0.14s</td></tr>
+            <tr><td>Retract duration</td><td>0.14s</td></tr>
+            <tr><td>Hitstop hold</td><td>0.12s</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:3rem;">BREATHING SYSTEM</h3>
+    <p>At idle (speed &lt; 2 studs/s), a slow sine wave on camera Y (0.012 studs amplitude, 0.6 Hz) simulates breathing. This fades out linearly as speed increases and is fully gone by 10 studs/s. It should be subliminal — players shouldn't notice it consciously, only feel less static at standstill.</p>
+
+    <h3 style="margin-top:2rem;">WALL-RUN CAMERA ROLL</h3>
+    <p>During wall-runs, the camera rolls toward the wall over 0.2s (spring-based). The roll amount is proportional to wall-run duration — starting at 4° and reaching 12° at 1.5s in. On wall-jump, the camera counter-rolls briefly (opposite direction, 6°) then springs to neutral over 0.3s. This sells the centrifugal force of kicking off.</p>
+  </div>
+</section>
+
+<!-- ===================== WORLD GEN ===================== -->
+<section id="generation">
+  <div class="container">
+    <div class="section-label">06 — Procedural World</div>
+    <h2>THE LEVEL</h2>
+    <p>Levels are assembled from a library of hand-crafted <strong>room modules</strong> — prefab <code>Model</code> folders stored in <code>ReplicatedStorage/Rooms/</code>. The generator picks rooms from a weighted pool, validates connectivity (exit of room N must align with entrance of room N+1), and assembles them in a linear chain with occasional branching.</p>
+
+    <div class="two-col">
+      <div>
+        <h3>ROOM TYPES</h3>
+        <div style="margin-top:0.5rem;">
+          <span class="pill">CORRIDOR</span>
+          <span class="pill">ARENA</span>
+          <span class="pill">TRAVERSE</span>
+          <span class="pill">DESCENT</span>
+          <span class="pill">BRIDGE</span>
+        </div>
+        <p style="margin-top:1rem; font-size:14px;"><strong>Corridor</strong> — linear hallway, 1–3 enemies, wall-run surfaces on sides.<br>
+        <strong>Arena</strong> — open room, 3–6 enemies, multiple wall surfaces and elevated platforms.<br>
+        <strong>Traverse</strong> — platforming focus, few/no enemies, tests movement chain mastery.<br>
+        <strong>Descent</strong> — falling sequence, enemies below, requires aerial slashes.<br>
+        <strong>Bridge</strong> — narrow crossing, gap sections, wall runs on understructure.</p>
+      </div>
+      <div>
+        <h3>GENERATION RULES</h3>
+        <p style="font-size:14px;">A run consists of 8–14 rooms. Room sequencing follows a ruleset:</p>
+        <table class="spec-table">
+          <tr><td>First room</td><td>Always a Corridor (tutorial-friendly)</td></tr>
+          <tr><td>Arena frequency</td><td>Max 1 per 3 rooms</td></tr>
+          <tr><td>Traverse frequency</td><td>1 guaranteed in rooms 3–6</td></tr>
+          <tr><td>Final room</td><td>Always an Arena (boss variant)</td></tr>
+          <tr><td>Enemy scaling</td><td>+0.5 avg enemies per room deeper in run</td></tr>
+          <tr><td>Seed</td><td>Displayed on death screen, shareable</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2.5rem;">ROOM AUTHORING GUIDELINES</h3>
+    <p>Designers building room modules must follow these constraints to ensure generator compatibility:</p>
+    <ul style="font-size:14px; color:rgba(10,10,15,0.75); padding-left:1.5rem; line-height:2.2;">
+      <li>All rooms use a standard 40 × 20 × 40 stud grid unit</li>
+      <li>Entrance and exit doors are tagged <code>RoomEntrance</code> and <code>RoomExit</code> with matching connector CFrame attributes</li>
+      <li>Wall-runnable surfaces have Attribute <code>WallRunnable = true</code> (verified by a Studio plugin on export)</li>
+      <li>Enemy spawn positions are tagged <code>EnemySpawn</code> with a type attribute (<code>Grunt</code>, <code>Shield</code>)</li>
+      <li>No hard-coded lighting — rooms inherit the global lighting stack</li>
+      <li>All parts use <code>CollisionGroup: LevelGeometry</code></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== GAME FEEL ===================== -->
+<section id="feel">
+  <div class="container">
+    <div class="section-label">07 — Game Feel</div>
+    <h2>FEEL > FIDELITY</h2>
+    <p>Every design decision is evaluated against one question: <em>does this make the game feel better?</em> Realism is irrelevant. The following systems exist purely to enhance feel.</p>
+
+    <div class="phases">
+      <div class="phase">
+        <div class="phase-label"><strong>HITSTOP</strong>Slash on kill</div>
+        <div>
+          <h3>TIME SCALE ON KILL</h3>
+          <p>On a successful kill, <code>game.Workspace.DistributedGameTime</code> is not altered — instead, a custom timescale multiplier is applied to character physics and animation only. This gives the sensation of time freezing while not breaking server-side enemy behavior. Duration: 0.12s at 5% playback speed.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-label"><strong>SCREENSHAKE</strong>Impact events</div>
+        <div>
+          <h3>CAMERA TRAUMA SYSTEM</h3>
+          <p>A "trauma" float (0.0–1.0) is accumulated on impact events and decays at 3.2/s. Per-frame shake magnitude = trauma². Shake direction is perlin-noise driven (not random) for organic feel. Different events add different trauma amounts: landing = 0.15, death = 1.0, kill = 0.08.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-label"><strong>SPEED LINES</strong>Visual feedback</div>
+        <div>
+          <h3>VELOCITY BLUR OVERLAY</h3>
+          <p>A <code>ScreenGui</code> overlay renders thin radial lines from center-screen outward. Opacity scales with speed above 28 studs/s, reaching max at 36 studs/s. Lines are static images rotated each frame with perlin-based jitter — no post-processing required, runs well on low-end hardware.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-label"><strong>AUDIO</strong>Reactive sound</div>
+        <div>
+          <h3>SPEED-REACTIVE AUDIO</h3>
+          <p>Wind SFX volume and pitch scale with horizontal speed. Footstep sounds are generated procedurally (2 per second at max speed, stepping through a pool of 8 samples with pitch randomization ±8%). A low-frequency "momentum hum" fades in above 30 studs/s. Kill SFX has a reverb tail length proportional to remaining enemies in room.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-label"><strong>PARTICLES</strong>Kill effects</div>
+        <div>
+          <h3>SLASH PARTICLE BURST</h3>
+          <p>On kill, a <code>ParticleEmitter</code> burst fires 12–18 particles in the slash direction with lifetime 0.3s, speed 18–28 studs/s, and a glow emission. Particles use a custom neon-teal material to read clearly against the dark environment. No persistent blood — this keeps the aesthetic clean and age-rating friendly.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ARCHITECTURE ===================== -->
+<section id="architecture">
+  <div class="container">
+    <div class="section-label">08 — Technical Architecture</div>
+    <h2>SYSTEMS MAP</h2>
+    <p>All game logic follows a strict client/server split. The server owns enemy state and death validation. The client owns all movement, camera, and animation logic. This minimizes latency feel while maintaining anti-cheat integrity.</p>
+
+    <div class="code-block" style="margin-top:2rem;">
+      <pre><span class="comment">-- File structure (StarterPlayerScripts / ServerScriptService)</span>
+
+src/
+├── client/
+│   ├── <span class="str">CharacterController.lua</span>   <span class="comment">-- movement, jumping, vaulting</span>
+│   ├── <span class="str">WallRunController.lua</span>      <span class="comment">-- wall detection & wall physics</span>
+│   ├── <span class="str">CameraController.lua</span>       <span class="comment">-- FOV, roll, spring, debug mode</span>
+│   ├── <span class="str">ProceduralAnimations.lua</span>   <span class="comment">-- head bob, sway, land impact</span>
+│   ├── <span class="str">CombatClient.lua</span>           <span class="comment">-- slash input, hitbox, hitstop</span>
+│   ├── <span class="str">ScreenEffects.lua</span>          <span class="comment">-- speed lines, trauma shake</span>
+│   └── <span class="str">HUD.lua</span>                    <span class="comment">-- timer, death counter</span>
+│
+├── server/
+│   ├── <span class="str">EnemyController.lua</span>        <span class="comment">-- AI state machine, patrol, attack</span>
+│   ├── <span class="str">LevelGenerator.lua</span>         <span class="comment">-- room assembly, seeded random</span>
+│   ├── <span class="str">CombatServer.lua</span>           <span class="comment">-- kill validation, respawn</span>
+│   └── <span class="str">DataManager.lua</span>            <span class="comment">-- DataStore: best time, deaths</span>
+│
+└── shared/
+    ├── <span class="str">Constants.lua</span>              <span class="comment">-- all tuneable values in one file</span>
+    ├── <span class="str">SpringUtil.lua</span>             <span class="comment">-- reusable spring solver</span>
+    └── <span class="str">RemoteEvents.lua</span>           <span class="comment">-- typed event definitions</span></pre>
+    </div>
+
+    <div class="two-col" style="margin-top:2.5rem;">
+      <div>
+        <h3>REMOTEEVENTS</h3>
+        <table class="spec-table">
+          <tr><td><code>SlashAttempt</code></td><td>Client→Server: CFrame, speed</td></tr>
+          <tr><td><code>KillConfirmed</code></td><td>Server→Client: enemy ID, position</td></tr>
+          <tr><td><code>PlayerDied</code></td><td>Server→Client: trigger death screen</td></tr>
+          <tr><td><code>LevelReady</code></td><td>Server→Client: seed, room count</td></tr>
+          <tr><td><code>RunComplete</code></td><td>Server→Client: time, deaths, seed</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>PERFORMANCE TARGETS</h3>
+        <table class="spec-table">
+          <tr><td>Target FPS</td><td class="val-accent">60 FPS on mid-range PC</td></tr>
+          <tr><td>Physics steps/frame</td><td>2 (120 Hz physics)</td></tr>
+          <tr><td>Max enemies per room</td><td>8 (budget for AI + physics)</td></tr>
+          <tr><td>Part count per room</td><td>≤ 400 parts (LOD beyond view)</td></tr>
+          <tr><td>StreamingEnabled</td><td>OFF — rooms small enough to load whole</td></tr>
+          <tr><td>Memory target</td><td>&lt; 512 MB total</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MILESTONES ===================== -->
+<section id="milestones">
+  <div class="container">
+    <div class="section-label">09 — Milestones</div>
+    <h2>WHAT SHIPS WHEN</h2>
+
+    <div class="phases">
+      <div class="phase">
+        <div class="phase-label"><strong>M1</strong>Week 1–2</div>
+        <div>
+          <h3>CHARACTER CONTROLLER</h3>
+          <p>Custom movement controller live. Sprint, slide, jump, coyote time, jump buffer all working. No wall-run yet. First-person camera with head bob and weapon sway. Debug 3rd-person mode available in Studio.</p>
+          <div style="margin-top:0.75rem;"><span class="pill">DONE WHEN</span> <span style="font-size:13px;">Player can run laps in a flat test room feeling great.</span></div>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-label"><strong>M2</strong>Week 3</div>
+        <div>
+          <h3>WALL-RUN + VAULT</h3>
+          <p>Wall detection, wall-run physics, camera roll, and wall-jump all working. Vault and mantle over obstacles. Same-wall cooldown preventing sticking. Test level with vertical surfaces.</p>
+          <div style="margin-top:0.75rem;"><span class="pill">DONE WHEN</span> <span style="font-size:13px;">Can chain wall-run → jump → wall-run without breaking momentum.</span></div>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-label"><strong>M3</strong>Week 4</div>
+        <div>
+          <h3>COMBAT + ENEMIES</h3>
+          <p>Slash mechanic, hitstop, kill particles. Grunt enemy with patrol + attack AI. Shield enemy. Server-side kill validation. Death screen with time and respawn.</p>
+          <div style="margin-top:0.75rem;"><span class="pill">DONE WHEN</span> <span style="font-size:13px;">Can clear a room of 4 Grunts and 1 Shield without dying.</span></div>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-label"><strong>M4</strong>Week 5–6</div>
+        <div>
+          <h3>LEVEL GENERATOR</h3>
+          <p>3 room types authored (Corridor, Arena, Traverse). Generator assembles 8-room runs. Seeded random. Seed displayed on death. DataStore saving best time.</p>
+          <div style="margin-top:0.75rem;"><span class="pill">DONE WHEN</span> <span style="font-size:13px;">Can complete a full run from start to end. Every run feels different.</span></div>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-label"><strong>M5</strong>Week 7–8</div>
+        <div>
+          <h3>POLISH + BETA</h3>
+          <p>All procedural animations tuned. Audio system live. Speed lines overlay. 5 room types authored. 2-week closed beta. Performance pass — target 60 FPS on mid-range. UI/HUD finalized.</p>
+          <div style="margin-top:0.75rem;"><span class="pill">DONE WHEN</span> <span style="font-size:13px;">10 playtesters call it "fast" within first 60 seconds.</span></div>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-label"><strong>V1.0</strong>Week 9</div>
+        <div>
+          <h3>LAUNCH</h3>
+          <p>Public Roblox release. All M1–M5 features shipped. Leaderboard for best time by seed (optional stretch). Post-launch: additional room types, new enemy variant, daily seed challenge mode.</p>
+          <div style="margin-top:0.75rem;"><span class="pill">STRETCH</span> <span style="font-size:13px;">Daily challenge seeds. Global leaderboard. Unlockable sword skins.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  GHOSTLINE GDD — v0.1 — Pre-Production &nbsp;|&nbsp; Platform: <span>Roblox (Luau)</span> &nbsp;|&nbsp; Not for distribution
+</footer>
+
+</body>
+</html>
